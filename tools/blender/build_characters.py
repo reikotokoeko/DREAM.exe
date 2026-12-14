@@ -1,7 +1,8 @@
 """Модели пяти друзей по листу персонажей. Запуск из корня проекта:
 
     blender -b --python tools/blender/build_characters.py            # все
-    blender -b --python tools/blender/build_characters.py -- kroll   # один
+    blender -b --python tools/blender/build_characters.py -- visor   # один
+    blender -b --python tools/blender/kroll.py                        # Кролл собирается отдельно
 
 Результат: assets/models/<id>.glb. Цвета лежат в вершинах (один материал на часть).
 
@@ -799,167 +800,6 @@ def build_fleur(root):
     make_object("red_glow", g, c, (bpy.data.objects["face_dark"], c))
 
 
-# ================================================================ Кролл
-def build_kroll(root):
-    s = Sheet(215, 1095, 82, 2.45)
-    fur, fur_d = rgb("dcb8e8"), rgb("ab7fc4")
-    suit, suit_d = rgb("7e60ae"), rgb("594086")
-    patch_c, star_c = rgb("46296a"), rgb("e3b98e")
-    bow_c = rgb("eec583")
-    body, arms, legs = Part(), [Part(), Part()], [Part(), Part()]
-    hip = s(215, 590)
-
-    def cloth(p):
-        k = math.sin(p.x * 17 + p.y * 9) * math.sin(p.y * 13 - p.x * 7 + p.z * 11)
-        return mix(suit, suit_d, 0.45 if k > 0.55 else 0.0)
-
-    # рубашка и комбинезон
-    body.tube([s(226, 345), s(226, 420)], [0.035, 0.04], fur)
-    body.tube([s(228, 418), s(226, 470), s(222, 540), s(220, 600), s(220, 650)], [0.075, 0.172, 0.142, 0.175, 0.13], cloth, squash=0.68, sides=24)
-    z = 0.118
-    bib = [s(188, 490), s(260, 490), s(268, 565), s(180, 565)]
-    body.patch(plane_surf(V((0, 0, z))), [(q.x, q.y) for q in (bib[3], bib[2], bib[1], bib[0])], suit_d, lift=0.008)
-    for a, b in ((s(192, 495, z + 0.012), s(175, 425, 0.085)), (s(254, 495, z + 0.012), s(275, 425, 0.085))):
-        body.tube([a, a.lerp(b, 0.5) + V((0, 0, 0.022)), b], [0.019, 0.019, 0.019], patch_c, squash=0.4, sides=10)
-        body.ellipsoid(a + V((0, 0, 0.008)), (0.022, 0.022, 0.012), GOLD, seg=10, rings=6)
-    body.tube([s(170, 575, 0.0), s(222, 578, 0.128), s(276, 575, 0.0)], [0.02, 0.02, 0.02], patch_c, sides=10)
-    body.ellipsoid(s(222, 578, 0.142), (0.026, 0.022, 0.012), GOLD, seg=10, rings=6)
-    for px in (158, 292):  # жёлтые лоскутки на плечах
-        sx = 1 if px > 220 else -1
-        for k, (dx, dy) in enumerate(((0, 0), (14, 28), (-4, 52))):
-            body.ellipsoid(s(px + sx * dx, 446 + dy, -0.02), (0.045 - k * 0.008, 0.06 - k * 0.01, 0.03), rgb("d9a25c"), roll=sx * 0.5, seg=10, rings=6)
-    bow(body, s(232, 396, 0.13), s.d(128), s.d(84), bow_c, knot=rgb("c9985a"), z_depth=0.06)
-
-    for i, side in enumerate((-1, 1)):
-        sh = s(172, 448) if side < 0 else s(284, 448)
-        elbow = s(128, 545) if side < 0 else s(326, 545)
-        wrist = s(92, 668) if side < 0 else s(342, 650)
-        arms[i].tube([sh, elbow, sh.lerp(wrist, 0.78), wrist], [0.062, 0.078, 0.105, 0.06], stains(rgb("b48ad0"), rgb("8a3f7c"), 0.33, 25), sides=28, smooth=10)
-        arms[i].torus(wrist, 0.056, 0.034, fur, roll=side * 0.35)
-        glove(arms[i], wrist + V((side * 0.006, -0.02, 0)), side, color=rgb("ecdff5"), size=1.34, cuff=False)
-
-        # широченные штанины с подворотом
-        top = s(188, 610) if side < 0 else s(254, 610)
-        mid = s(165, 800) if side < 0 else s(280, 800)
-        low = s(127, 1018) if side < 0 else s(306, 1018)
-        legs[i].tube([top, mid, top.lerp(low, 0.8), low], [0.108, 0.125, 0.16, s.d(76)], cloth, squash=0.72, sides=28)
-        legs[i].tube([low + V((0, 0.055, 0)), low + V((0, -0.01, 0))], [s.d(80), s.d(83)], suit_d, squash=0.74, sides=28, smooth=1)
-        shoe(legs[i], s(108 if side < 0 else 332, 1062, 0.05), s.d(74), s.d(44), 0.21, rgb("e6d8f2"), rgb("b49ccc"), yaw=side * 0.4)
-
-    # заплатки и звезда
-    def leg_front(cx, cy, depth):
-        return plane_surf(s(cx, cy, depth))
-
-    lf = leg_front(132, 915, 0.118)
-    star = []
-    for k in range(10):
-        an = math.pi / 2 + k * math.pi / 5 + 0.15
-        rr = 0.105 if k % 2 == 0 else 0.046
-        star.append((math.cos(an) * rr, math.sin(an) * rr))
-    legs[0].patch(lf, star, star_c, lift=0.012)
-    rf = leg_front(306, 895, 0.122)
-    legs[1].patch(rf, [(-0.072, -0.1), (0.07, -0.085), (0.062, 0.095), (-0.078, 0.082)], patch_c, lift=0.012)
-    for x in (-0.055, -0.018, 0.02, 0.055):
-        legs[1].stroke(rf, [(x, 0.092), (x + 0.008, 0.112)], 0.006, fur_d, lift=0.02)
-    for i, px, py, depth, size in ((0, 185, 700, 0.097, 0.06), (1, 270, 760, 0.104, 0.052), (1, 325, 975, 0.128, 0.07), (0, 165, 985, 0.13, 0.05)):
-        pts = []
-        for k in range(10):
-            an = math.pi / 2 + k * math.pi / 5 - 0.2 * px / 200
-            rr = size if k % 2 == 0 else size * 0.45
-            pts.append((math.cos(an) * rr, math.sin(an) * rr))
-        legs[i].patch(leg_front(px, py, depth), pts, star_c, lift=0.008)
-    legs[0].patch(leg_front(170, 780, 0.098), [(-0.045, -0.05), (0.048, -0.045), (0.04, 0.052), (-0.042, 0.045)], patch_c, lift=0.012)
-
-    make_object("body", body, hip, root)
-    for i, side in enumerate((-1, 1)):
-        make_object("arm_%d" % i, arms[i], s(172 if side < 0 else 284, 448), root)
-        make_object("leg_%d" % i, legs[i], s(188 if side < 0 else 254, 610), root)
-
-    c = s(222, 268)
-    r = 0.235
-    hp = Part()
-    hp.ellipsoid(c, (r * 1.04, r * 0.95, r * 0.93), fur, seg=40, rings=26)
-    hp.tube([s(224, 322), s(228, 372)], [0.03, 0.028], fur)
-
-    def f(x, y, lift=0.0):
-        d = math.hypot(x / 1.04, y / 0.95)
-        if d > r * 0.985:
-            x, y = x * r * 0.985 / d, y * r * 0.985 / d
-        q = max(1 - (x / (r * 1.04)) ** 2 - (y / (r * 0.95)) ** 2, 0)
-        return c + V((x, y, r * 0.93 * math.sqrt(q) + lift))
-
-    for x, y in ((0.015, 0.2), (0.032, 0.19), (0.048, 0.2)):  # швы на лбу
-        hp.stroke(f, [(x - 0.012, y + 0.012), (x + 0.012, y - 0.012)], 0.004, fur_d)
-    hp.tube([c + V((-0.07, r * 0.86, -0.02)), c + V((-0.12, r * 1.3, -0.03)), c + V((-0.2, r * 1.52, -0.02))], [0.03, 0.055, 0.025], fur_d, sides=12, squash=0.5)
-    head = make_object("head", hp, c, root)
-
-    def ear(name, pts, radii, pivot):
-        p = Part()
-        q = Part()
-        path = [s(x, y, z) for x, y, z in pts]
-        q.tube(path, radii, fur, sides=18, squash=0.42, smooth=8)
-        q.ellipsoid(path[-1], (radii[-1], radii[-1], radii[-1] * 0.42), fur)
-        merge(p, fused(q, fur, 0.012, 900))
-        inner = [v + V((0, 0, radii[min(i, len(radii) - 1)] * 0.42 + 0.004)) for i, v in enumerate(path)]
-        p.tube(inner[1:], [r_ * 0.42 for r_ in radii[1:]], fur_d, sides=12, squash=0.2, smooth=8)
-        make_object(name, p, s(*pivot), head)
-
-    # левое ухо свисает вдоль головы вниз, правое торчит вверх и вбок
-    ear("ear_l", ((185, 215, -0.02), (115, 240, 0.01), (68, 330, 0.03), (62, 445, 0.05)), [0.052, 0.092, 0.11, 0.085], (185, 218))
-    ear("ear_r", ((252, 200, -0.02), (312, 172, -0.03), (356, 215, -0.01), (366, 300, 0.02)), [0.048, 0.078, 0.092, 0.07], (252, 202))
-
-    def button(p, x, y, rr, base, cross, lift=0.0):
-        p.patch(f, ellipse(x, y, rr * 1.1, rr * 1.1), INK if base != INK else fur_d, lift=0.003 + lift)
-        p.patch(f, ellipse(x, y, rr, rr), base, lift=0.007 + lift)
-        for a in (math.radians(45), math.radians(135)):
-            dx, dy = math.cos(a) * rr * 0.62, math.sin(a) * rr * 0.62
-            p.stroke(f, [(x - dx, y - dy), (x + dx, y + dy)], 0.0145, cross, lift=0.014 + lift, taper=0.85)
-
-    def nose(p):
-        p.patch(f, ellipse(0.008, -0.048, 0.02, 0.013, 10), rgb("8b5fae"), lift=0.008, rings=2)
-
-    p = Part()  # пуговицы: светлая с чёрным крестом и чёрная (крупнее) со светлым
-    button(p, -0.082, 0.02, 0.072, WHITE, INK)
-    button(p, 0.104, 0.035, 0.088, INK, fur)
-    nose(p)
-    p.stroke(f, [(-0.052, -0.098), (0.0, -0.118), (0.058, -0.108), (0.078, -0.09)], 0.007, INK)
-    make_object("face_calm", p, c, head)
-
-    p = Part()
-    button(p, -0.082, 0.02, 0.072, WHITE, INK)
-    p.patch(f, ellipse(0.1, 0.03, 0.088, 0.088), INK, lift=0.006)
-    p.stroke(f, arc(0.1, -0.0, 0.052, 0.045, math.radians(20), math.radians(160)), 0.014, fur, lift=0.016)
-    nose(p)
-    p.stroke(f, [(-0.075, -0.09), (-0.01, -0.125), (0.07, -0.108), (0.105, -0.075)], 0.007, INK)
-    make_object("face_sly", p, c, head)
-
-    p = Part()
-    button(p, -0.082, 0.015, 0.072, WHITE, INK)
-    button(p, 0.104, 0.03, 0.088, INK, fur_d)
-    for side, x, y in ((-1, -0.082, 0.02), (1, 0.104, 0.035)):
-        p.stroke(f, [(x - side * 0.055, y + 0.115), (x + side * 0.055, y + 0.085)], 0.007, INK)
-    nose(p)
-    p.stroke(f, arc(0.005, -0.14, 0.045, 0.03, math.radians(30), math.radians(150)), 0.007, INK)
-    make_object("face_sad", p, c, head)
-
-    p = Part()  # искажённое: потёкшая пуговица, вырванная вторая, зашитый рот
-    button(p, -0.082, 0.02, 0.072, WHITE, INK)
-    for dx, length in ((-0.03, 0.06), (0.02, 0.09)):
-        p.stroke(f, [(-0.082 + dx, -0.04), (-0.082 + dx, -0.04 - length)], 0.009, INK, taper=0.3)
-    p.patch(f, [(0.035, 0.085), (0.075, 0.115), (0.105, 0.1), (0.15, 0.12), (0.175, 0.06), (0.19, 0.0), (0.15, -0.045), (0.11, -0.03), (0.06, -0.055), (0.025, -0.01), (0.04, 0.03)], INK, lift=0.008)
-    for dx, length in ((-0.035, 0.11), (0.02, 0.07), (0.05, 0.13)):
-        p.stroke(f, [(0.1 + dx, -0.025), (0.1 + dx, -0.025 - length)], 0.01, INK, taper=0.3)
-    p.stroke(f, [(-0.11, -0.095), (-0.04, -0.125), (0.04, -0.115), (0.12, -0.085)], 0.006, INK)
-    for k in range(7):
-        x = -0.095 + k * 0.032
-        y = -0.102 - 0.022 * math.sin(math.pi * (k + 0.5) / 7)
-        p.stroke(f, [(x - 0.006, y + 0.025), (x + 0.006, y - 0.025)], 0.005, INK, lift=0.012)
-    make_object("face_dark", p, c, head)
-    g = Part()
-    g.ellipsoid(f(0.108, 0.03, 0.016), (0.02, 0.02, 0.01), RED)
-    make_object("red_glow", g, c, (bpy.data.objects["face_dark"], c))
-
-
 # ================================================================ Тригон
 def build_trigon(root):
     s = Sheet(190, 1105, 140, 2.3)
@@ -1073,7 +913,7 @@ def build_trigon(root):
 
 
 # ----------------------------------------------------------------
-BUILDERS = {"face": build_face, "visor": build_visor, "fleur": build_fleur, "kroll": build_kroll, "trigon": build_trigon}
+BUILDERS = {"face": build_face, "visor": build_visor, "fleur": build_fleur, "trigon": build_trigon}
 
 
 def main():
@@ -1090,4 +930,5 @@ def main():
         print("MODEL %s: %d треугольников, %d КБ" % (name, tris, path.stat().st_size // 1024))
 
 
-main()
+if __name__ == "__main__":
+    main()

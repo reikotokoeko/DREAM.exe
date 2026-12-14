@@ -49,6 +49,23 @@ static func vinyl() -> StandardMaterial3D:
 	return _cache["vinyl"]
 
 
+## Персонаж с нарисованной развёрткой и запечённым рельефом
+static func skin(id: String) -> StandardMaterial3D:
+	var key := "skin|" + id
+	if not _cache.has(key):
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = load("res://assets/models/%s_albedo.png" % id)
+		m.normal_enabled = true
+		m.normal_texture = load("res://assets/models/%s_normal.png" % id)
+		m.roughness = 0.68
+		m.metallic_specular = 0.3
+		m.rim_enabled = true
+		m.rim = 0.22
+		m.rim_tint = 0.8
+		_cache[key] = m
+	return _cache[key]
+
+
 static func color(c: Color, rough := 0.5) -> StandardMaterial3D:
 	return get_mat("", c, rough)
 

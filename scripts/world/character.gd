@@ -6,6 +6,8 @@ extends Node3D
 const NAMES := {"face": "Мистер Фэйс", "visor": "Визор", "fleur": "Флёр", "kroll": "Кролл", "trigon": "Тригон", "hero": "Вы"}
 const HEIGHT := {"face": 2.55, "visor": 2.5, "fleur": 2.5, "kroll": 2.45, "trigon": 2.2, "hero": 1.7}
 
+const SKINNED := ["body", "head", "arm_0", "arm_1", "leg_0", "leg_1", "ear_l", "ear_r", "petals"]
+
 var id := ""
 var display_name := ""
 var mood := 0
@@ -130,6 +132,8 @@ func _dress(n: Node) -> void:
 			n.material_override = Mats.glow(Color(1.0, 0.08, 0.2), 1.8)
 		elif key.begins_with("screen_lit"):
 			n.material_override = Mats.glow(Color(0.93, 0.86, 0.95), 0.22)
+		elif key in SKINNED and ResourceLoader.exists("res://assets/models/%s_albedo.png" % id):
+			n.material_override = Mats.skin(id)
 		else:
 			n.material_override = Mats.vinyl()
 	for c in n.get_children():
@@ -174,7 +178,7 @@ func set_mood(value: int) -> void:
 	mood = value
 	set_face("dark" if value >= 2 else "calm")
 	for a in arms:
-		a.scale = Vector3(1, 1.45 if value >= 2 else 1.0, 1)
+		a.scale = Vector3(1, (1.18 if id == "kroll" else 1.45) if value >= 2 else 1.0, 1)
 
 
 ## Отражение в полу: копия модели вверх ногами, повторяющая все движения

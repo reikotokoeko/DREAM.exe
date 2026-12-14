@@ -379,6 +379,8 @@ func shift_stack() -> void:
 
 func glitch_floor(seconds := 1.6) -> void:
 	for i in int(seconds / 0.12):
+		if not is_inside_tree():
+			return
 		_glitch_tiles.visible = i % 3 != 2
 		_glitch_tiles.position.x = _rng.randi_range(-2, 2) * 1.2
 		await get_tree().create_timer(0.12, false).timeout
