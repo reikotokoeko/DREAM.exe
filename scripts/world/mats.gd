@@ -35,6 +35,20 @@ static func cloth(c: Color) -> StandardMaterial3D:
 	return get_mat("fabric", c, 0.85, true)
 
 
+## Глянцевый «винил» для моделей из Blender: цвет лежит в вершинах
+static func vinyl() -> StandardMaterial3D:
+	if not _cache.has("vinyl"):
+		var m := StandardMaterial3D.new()
+		m.vertex_color_use_as_albedo = true
+		m.roughness = 0.36
+		m.metallic_specular = 0.5
+		m.rim_enabled = true
+		m.rim = 0.3
+		m.rim_tint = 0.6
+		_cache["vinyl"] = m
+	return _cache["vinyl"]
+
+
 static func color(c: Color, rough := 0.5) -> StandardMaterial3D:
 	return get_mat("", c, rough)
 

@@ -18,13 +18,13 @@ func _ready() -> void:
 	sun.rotation_degrees = Vector3(-35, 25, 0)
 	add_child(sun)
 	var cam := Camera3D.new()
-	cam.position = Vector3(0, 1.5, 6.4)
-	cam.fov = 40
+	cam.position = Vector3(0, 1.3, 5.9)
+	cam.fov = 36
 	add_child(cam)
 	var list: Array[Character] = []
 	var ids := ["face", "visor", "fleur", "kroll", "trigon", "hero"]
 	for i in ids.size():
-		list.append(Character.create(self, ids[i], Vector3(-3.5 + i * 1.4, 0, 0)))
+		list.append(Character.create(self, ids[i], Vector3(-3.4 + i * 1.36, 0, 0)))
 	for pass_name in ["calm", "dark"]:
 		if pass_name == "dark":
 			for c in list:
