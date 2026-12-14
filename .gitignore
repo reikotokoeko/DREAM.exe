@@ -1,0 +1,6 @@
+.godot/
+build/
+*.apk
+*.zip
+*.keystore
+__pycache__/

@@ -1,0 +1,80 @@
+[
+ {
+  "id": "friend_freeze",
+  "level": 1,
+  "trigger": "random",
+  "effect": "npc_freeze",
+  "args": {
+   "seconds": 3.0
+  },
+  "cooldown": 50
+ },
+ {
+  "id": "stack_moves",
+  "level": 1,
+  "trigger": "random",
+  "effect": "move_stack",
+  "cooldown": 70
+ },
+ {
+  "id": "floor_glitch",
+  "level": 1,
+  "trigger": "random",
+  "effect": "floor_glitch",
+  "cooldown": 25
+ },
+ {
+  "id": "double_jingle",
+  "level": 1,
+  "trigger": "random",
+  "effect": "sound_repeat",
+  "args": {
+   "sound": "quest"
+  },
+  "cooldown": 90
+ },
+ {
+  "id": "too_close",
+  "level": 1,
+  "trigger": "linger",
+  "effect": "bubble",
+  "args": {
+   "texts": [
+    "Ты кто?",
+    "Мы уже стояли так.",
+    "Почему ты дышишь?"
+   ]
+  },
+  "cooldown": 40
+ },
+ {
+  "id": "door_msg",
+  "level": 1,
+  "trigger": "door_opened",
+  "effect": "system_message",
+  "args": {
+   "text": "DREAM.exe: непредусмотренный проход"
+  },
+  "once": true
+ },
+ {
+  "id": "silence",
+  "level": 2,
+  "trigger": "random",
+  "effect": "hush",
+  "args": {
+   "seconds": 7
+  },
+  "cooldown": 60
+ },
+ {
+  "id": "count_msg",
+  "level": 2,
+  "trigger": "random",
+  "effect": "system_message",
+  "args": {
+   "text": "участников: 1… участников: 1…"
+  },
+  "cooldown": 80
+ }
+]

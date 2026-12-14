@@ -1,0 +1,33 @@
+config_version=5
+
+[application]
+config/name="DREAM.exe"
+config/version="0.1.0"
+run/main_scene="res://scenes/main/main.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+config/icon="res://assets/textures/icon.png"
+config/quit_on_go_back=false
+boot_splash/bg_color=Color(0.02, 0.03, 0.05, 1)
+boot_splash/show_image=false
+
+[autoload]
+Game="*res://scripts/autoload/game.gd"
+Quests="*res://scripts/autoload/quests.gd"
+Settings="*res://scripts/autoload/settings.gd"
+Sound="*res://scripts/autoload/sound.gd"
+SaveManager="*res://scripts/autoload/save_manager.gd"
+Anomalies="*res://scripts/autoload/anomaly_manager.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=600
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+textures/default_filters/anisotropic_filtering_level=1
+environment/defaults/default_clear_color=Color(0.02, 0.03, 0.05, 1)
