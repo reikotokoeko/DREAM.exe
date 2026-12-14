@@ -35,35 +35,14 @@ static func cloth(c: Color) -> StandardMaterial3D:
 	return get_mat("fabric", c, 0.85, true)
 
 
-## Глянцевый «винил» для моделей из Blender: цвет лежит в вершинах
-static func vinyl() -> StandardMaterial3D:
-	if not _cache.has("vinyl"):
-		var m := StandardMaterial3D.new()
-		m.vertex_color_use_as_albedo = true
-		m.roughness = 0.36
-		m.metallic_specular = 0.5
-		m.rim_enabled = true
-		m.rim = 0.3
-		m.rim_tint = 0.6
-		_cache["vinyl"] = m
-	return _cache["vinyl"]
-
-
-## Персонаж с нарисованной развёрткой и запечённым рельефом
-static func skin(id: String) -> StandardMaterial3D:
-	var key := "skin|" + id
-	if not _cache.has(key):
-		var m := StandardMaterial3D.new()
-		m.albedo_texture = load("res://assets/models/%s_albedo.png" % id)
-		m.normal_enabled = true
-		m.normal_texture = load("res://assets/models/%s_normal.png" % id)
-		m.roughness = 0.68
-		m.metallic_specular = 0.3
-		m.rim_enabled = true
-		m.rim = 0.22
-		m.rim_tint = 0.8
-		_cache[key] = m
-	return _cache[key]
+## Персонаж: цвет и тени уже нарисованы на текстуре, свет сцены их не меняет.
+## Материал свой у каждого: по настроению меняются оттенок и лицо.
+static func puppet(tex: Texture2D) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_texture = tex
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return m
 
 
 static func color(c: Color, rough := 0.5) -> StandardMaterial3D:

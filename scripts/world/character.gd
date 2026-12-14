@@ -6,7 +6,8 @@ extends Node3D
 const NAMES := {"face": "Мистер Фэйс", "visor": "Визор", "fleur": "Флёр", "kroll": "Кролл", "trigon": "Тригон", "hero": "Вы"}
 const HEIGHT := {"face": 2.55, "visor": 2.5, "fleur": 2.5, "kroll": 2.45, "trigon": 2.2, "hero": 1.7}
 
-const SKINNED := ["body", "head", "arm_0", "arm_1", "leg_0", "leg_1", "ear_l", "ear_r", "petals"]
+## Оттенок по настроению: модели не освещаются, их цвета взяты прямо с референса
+const TINT := [Color(1, 1, 1), Color(0.9, 0.82, 0.93), Color(0.62, 0.45, 0.68)]
 
 var id := ""
 var display_name := ""
@@ -24,6 +25,8 @@ var arms: Array[Node3D] = []
 var legs: Array[Node3D] = []
 var extras := {}
 var _faces := {}
+var _skin: StandardMaterial3D
+var _face_skin: StandardMaterial3D
 var _head_y := 0.0
 var _pairs: Array = []
 var _t := 0.0
@@ -89,7 +92,7 @@ func _leg(side: float, hip: Vector3, fill: Callable) -> void:
 
 # ---------- персонажи ----------
 
-## Пять друзей: модели из Blender (tools/blender/build_characters.py)
+## Пять друзей: модели, снятые с референса (tools/characters/build.py)
 func _load_model() -> void:
 	var scene: PackedScene = load("res://assets/models/%s.glb" % id)
 	var model := scene.instantiate()
@@ -98,21 +101,20 @@ func _load_model() -> void:
 		_clear_owner(child)
 		rig.add_child(child)
 	model.free()
+	for expression in ["calm", "sly", "sad", "dark"]:
+		_faces[expression] = load("res://assets/models/%s_face_%s.png" % [id, expression])
+	_skin = Mats.puppet(load("res://assets/models/%s_atlas.png" % id))
+	_face_skin = Mats.puppet(_faces["calm"])
 	_dress(rig)
 	head = rig.get_node("head")
 	_head_y = head.position.y
 	for i in 2:
 		arms.append(rig.get_node("arm_%d" % i))
 		legs.append(rig.get_node("leg_%d" % i))
-	for expression in ["calm", "sly", "sad", "dark"]:
-		_faces[expression] = head.get_node("face_" + expression)
 	for part in ["halo", "petals", "ear_l", "ear_r"]:
 		var n := head.get_node_or_null(part)
-		if n == null:
-			n = head.get_node_or_null(part + "_glow")
 		if n:
 			extras[part] = n
-	set_face("calm")
 
 
 func _clear_owner(n: Node) -> void:
@@ -123,19 +125,7 @@ func _clear_owner(n: Node) -> void:
 
 func _dress(n: Node) -> void:
 	if n is MeshInstance3D:
-		var key := String(n.name)
-		if key == "halo":
-			n.material_override = Mats.glow(Color(1.0, 0.72, 0.25), 1.1)
-		elif key == "halo_glow":
-			n.material_override = Mats.glow(Color(0.95, 0.35, 0.68), 1.1)
-		elif key.begins_with("red_glow"):
-			n.material_override = Mats.glow(Color(1.0, 0.08, 0.2), 1.8)
-		elif key.begins_with("screen_lit"):
-			n.material_override = Mats.glow(Color(0.93, 0.86, 0.95), 0.22)
-		elif key in SKINNED and ResourceLoader.exists("res://assets/models/%s_albedo.png" % id):
-			n.material_override = Mats.skin(id)
-		else:
-			n.material_override = Mats.vinyl()
+		n.material_override = _face_skin if n.name == "face" else _skin
 	for c in n.get_children():
 		_dress(c)
 
@@ -170,15 +160,18 @@ func _build_hero() -> void:
 # ---------- жизнь ----------
 
 func set_face(expression: String) -> void:
-	for key in _faces:
-		_faces[key].visible = key == expression
+	if _face_skin:
+		_face_skin.albedo_texture = _faces[expression]
 
 
 func set_mood(value: int) -> void:
 	mood = value
 	set_face("dark" if value >= 2 else "calm")
+	if _skin:
+		_skin.albedo_color = TINT[clampi(value, 0, 2)]
+		_face_skin.albedo_color = _skin.albedo_color.lightened(0.15 if value >= 2 else 0.0)
 	for a in arms:
-		a.scale = Vector3(1, (1.18 if id == "kroll" else 1.45) if value >= 2 else 1.0, 1)
+		a.scale = Vector3(1, (1.18 if id == "kroll" else 1.3) if value >= 2 else 1.0, 1)
 
 
 ## Отражение в полу: копия модели вверх ногами, повторяющая все движения
@@ -229,10 +222,10 @@ func _process(delta: float) -> void:
 		"visor":  # резкие «кадровые» движения головой
 			head_rot.y = snappedf(sin(ph * 0.7) * 0.35, 0.175)
 			extras["halo"].rotation.z = sin(ph * 1.6) * 0.12
-		"fleur":  # ленивое покачивание, лепестки медленно вращаются
+		"fleur":  # ленивое покачивание, лепестки «дышат»
 			sway = sin(ph * 0.8) * 0.06
 			head_rot.z = 0.12 + sin(ph * 0.6) * 0.08
-			extras["petals"].rotation.z += delta * (0.12 if mood < 2 else 1.4)
+			extras["petals"].rotation.z = sin(ph * 0.7) * 0.07 if mood < 2 else sin(ph * 5.0) * 0.16
 		"kroll":  # подпрыгивает и шевелит ушами
 			bob = absf(sin(ph * 2.6)) * 0.035
 			extras["ear_l"].rotation.z = sin(ph * 2.6) * 0.09
@@ -269,11 +262,10 @@ func _process(delta: float) -> void:
 	var yaw := home_yaw
 	if look_target:
 		var to := look_target.global_position - global_position
-		if talking or mood >= 2 or to.length() < 5.0:
+		if talking or mood >= 2 or to.length() < 8.0:
 			var want := atan2(to.x, to.z)
-			if talking or mood >= 2:
-				yaw = want
-			head_rot.y += clampf(wrapf(want - rotation.y, -PI, PI), -0.9, 0.9)
+			yaw = want
+			head_rot.y += clampf(wrapf(want - rotation.y, -PI, PI), -0.45, 0.45)
 	rotation.y = lerp_angle(rotation.y, yaw, delta * (6.0 if talking else 2.5))
 	head.rotation.y = lerp_angle(head.rotation.y, head_rot.y, delta * 6.0)
 	head.rotation.z = lerp_angle(head.rotation.z, head_rot.z, delta * 6.0)

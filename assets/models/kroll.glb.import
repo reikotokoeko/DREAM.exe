@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://72mvfhvf4jwr"
+uid="uid://by6d5bgpfukg1"
 path="res://.godot/imported/kroll.glb-ebe16e66f8f417dbad4c405037913053.scn"
 
 [deps]
@@ -21,7 +21,7 @@ nodes/root_scale=1.0
 nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
-meshes/ensure_tangents=true
+meshes/ensure_tangents=false
 meshes/generate_lods=true
 meshes/create_shadow_meshes=false
 meshes/light_baking=1

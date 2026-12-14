@@ -2,28 +2,28 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://do4rb4do76auw"
-path="res://.godot/imported/kroll_albedo.png-11c1e8967ca2a9291c81c9acbba5a79c.ctex"
+uid="uid://b0sttskc3awd0"
+path="res://.godot/imported/lineup.png-b4db430f38bde0ac3a92dfe93fb9e76c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/models/kroll_albedo.png"
-dest_files=["res://.godot/imported/kroll_albedo.png-11c1e8967ca2a9291c81c9acbba5a79c.ctex"]
+source_file="res://tools/blender/ref/lineup.png"
+dest_files=["res://.godot/imported/lineup.png-b4db430f38bde0ac3a92dfe93fb9e76c.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
-compress/lossy_quality=0.9
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
